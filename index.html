@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>离线密码管家</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --line: #d9dee7;
+      --text: #111827;
+      --muted: #6b7280;
+      --brand: #111827;
+      --good: #111827;
+      --warn: #111827;
+      --danger: #111827;
+      --shadow: none;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: Arial, "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .wrap {
+      width: min(1220px, calc(100% - 24px));
+      margin: 0 auto;
+      padding: 24px 0 40px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .record.is-hidden {
+      background: #eceff3;
+      border-color: #d9dee6;
+      opacity: 0.58;
+    }
+
+    .brand-card {
+      padding: 22px;
+    }
+
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .brand-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--text);
+      background: #fff;
+      text-decoration: none;
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 12px;
+    }
+
+    h1 {
+      margin: 14px 0 10px;
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.05;
+    }
+
+    .lead {
+      margin: 0;
+      color: var(--muted);
+      max-width: 78ch;
+      line-height: 1.7;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .stat {
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 22px;
+      margin-bottom: 4px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .side-card {
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .pill.good, .pill.brand, .pill.warn { color: var(--muted); }
+
+    .toolbar, .form-grid, .search-row {
+      display: grid;
+      gap: 12px;
+    }
+
+    .toolbar {
+      grid-template-columns: 1.1fr 0.8fr auto auto;
+      margin-bottom: 14px;
+    }
+
+    .toolbar .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .toolbar .actions > * {
+      width: 100%;
+    }
+
+    .search-row {
+      grid-template-columns: 1fr auto;
+      margin-bottom: 14px;
+    }
+
+    input, textarea, button, select {
+      font: inherit;
+    }
+
+    .field {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 11px 12px;
+      outline: none;
+      transition: border-color .18s ease, background .18s ease;
+    }
+
+    .field:focus {
+      border-color: #9ca3af;
+      background: #fff;
+    }
+
+    textarea.field { min-height: 96px; resize: vertical; }
+
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 14px;
+      cursor: pointer;
+      color: #fff;
+      background: var(--brand);
+      font-weight: 600;
+      box-shadow: none;
+    }
+
+    .btn.secondary {
+      color: var(--text);
+      background: #fff;
+      border: 1px solid var(--line);
+      box-shadow: none;
+    }
+
+    .btn.danger {
+      color: white;
+      background: #111827;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      padding: 16px;
+    }
+
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+    }
+
+    .form-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .form-grid .full { grid-column: 1 / -1; }
+
+    .hint {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .record {
+      padding: 16px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+      display: grid;
+      gap: 10px;
+    }
+
+    .record-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .record h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #f9fafb;
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-size: 12px;
+      word-break: break-all;
+    }
+
+    .record-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .record-actions button {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .empty {
+      padding: 34px 18px;
+      color: var(--muted);
+      text-align: center;
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .footer-note {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .beian {
+      margin-top: 18px;
+      padding: 14px 0 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .beian .notice {
+      color: #ff0000;
+    }
+
+    .beian a {
+      color: #000000;
+      text-decoration: none;
+    }
+
+    .beian .gongan {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .beian .gongan img {
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+
+    .beian .black {
+      color: #000000;
+    }
+
+    @media (max-width: 960px) {
+      .hero, .grid, .toolbar { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="card brand-card">
+        <div class="nav-bar">
+          <div class="brand-title">Offline Password Vault by yckj666@52pj</div>
+          <div class="nav-links">
+            <a class="nav-link" href="https://www.937788.xyz" target="_blank" rel="noopener noreferrer">忆痕·发布页</a>
+            <a class="nav-link" href="https://github.com/a937750307" target="_blank" rel="noopener noreferrer">Github</a>
+          </div>
+        </div>
+        <h1>纯前端密码管理器</h1>
+        <div style="margin: 12px 0 0; padding: 14px 16px; border: 1px solid #d97706; background: #fffbeb; color: #92400e; border-radius: 10px; font-size: 16px; font-weight: 700; line-height: 1.7;">
+          温馨提示：如果本机为公用电脑，请在退出前点击“清空全部”，避免造成密码泄露。
+        </div>
+        <p class="lead" style="margin-top: 18px;">所有数据只保存在本地浏览器中，支持自定义名称、账号、密码、备注，提供搜索、导入导出与快速复制。可以直接双击打开使用，也适合继续二次开发成更完整的离线工具。</p>
+        <div class="stats">
+          <div class="stat"><strong id="statCount">0</strong><span>条已保存记录</span></div>
+          <div class="stat"><strong id="statShown">0</strong><span>条当前筛选结果</span></div>
+        </div>
+      </div>
+      <div class="card side-card">
+        <h2 style="margin:0; font-size:18px;">使用方式</h2>
+        <div class="hint" style="margin:0; font-size:14px; line-height:1.5; color: var(--text); max-width: 100%;">
+          <div style="margin-bottom:6px; font-weight:700;">1. 新增记录</div>
+          <div style="margin-bottom:8px;">填写名称/账号/密码，可选链接和备注，然后点“保存记录”。</div>
+          <div style="margin-bottom:6px; font-weight:700;">2. 搜索记录</div>
+          <div style="margin-bottom:8px;">在上方搜索框输入关键词，可同时搜名称/账号/密码/备注/链接。</div>
+		  <div style="margin-bottom:8px;">搜索后，若点击“导出JSON”按钮可导出搜索结果的备份。</div>
+          <div style="margin-bottom:6px; font-weight:700;">3. 导出备份</div>
+          <div style="margin-bottom:8px;">点击“导出JSON”，输入主密码和提示语后生成加密备份文件。</div>
+          <div style="margin-bottom:6px; font-weight:700;">4. 导入备份</div>
+          <div style="margin-bottom:8px;">点击“导入JSON”，选择备份文件后输入密码即可恢复数据。</div>
+          <div style="margin-bottom:6px; font-weight:700;">5. 编辑与复制</div>
+          <div style="margin-bottom:8px;">双击记录可编辑，单条按钮可复制名称/账号/密码，链接可打开。</div>
+          <div style="margin-bottom:6px; font-weight:700;">6. 清空数据</div>
+          <div style="margin-bottom:0;">本机为公用电脑时，请退出前点击“清空全部”。</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card panel" style="margin-bottom:18px;">
+      <div class="toolbar">
+        <input id="searchInput" class="field" placeholder="搜索名称、账号、密码、备注、链接..." />
+        <div class="actions">
+          <button id="exportBtn" class="btn secondary">导出 JSON</button>
+          <label class="btn secondary" style="display:inline-flex;align-items:center;justify-content:center;">
+            导入 JSON
+            <input id="importInput" type="file" accept="application/json" hidden />
+          </label>
+        </div>
+        <button id="clearBtn" class="btn danger">清空全部</button>
+      </div>
+      <div class="search-row">
+        <div class="hint" style="margin:0;">支持实时搜索，双击列表项可编辑。</div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card panel">
+        <h2 id="formTitle">新增记录</h2>
+        <div class="form-grid">
+          <input id="nameInput" class="field full" placeholder="(必填) 网站名称，例如：52pj" />
+          <input id="accountInput" class="field full" placeholder="(必填) 账号/用户名，例如：yckj666" />
+          <input id="passwordInput" class="field full" placeholder="(必填) 密码" type="password" />
+          <input id="linkInput" class="field full" placeholder="网站地址，例如：https://www.52pojie.cn" />
+          <input id="tagInput" class="field full" placeholder="标签，例如：工作 / 私人 / 重要" />
+          <textarea id="noteInput" class="field full" placeholder="备注，例如：注册邮箱、验证码提示、用途"></textarea>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
+          <button id="saveBtn" class="btn">保存记录</button>
+          <button id="resetBtn" class="btn secondary">重置</button>
+          <button id="toggleMaskBtn" class="btn secondary">显示密码</button>
+        </div>
+        <p class="footer-note">提示：这是纯前端版本，适合本机自用。若浏览器清理数据，记录会丢失，所以建议定期导出备份。</p>
+      </div>
+
+      <div class="card panel">
+        <h2>记录列表</h2>
+        <div id="list" class="list"></div>
+      </div>
+    </section>
+
+    <footer class="beian">
+      <span class="notice">本站内容仅供学习和交流，非商业用途</span>
+      <a class="white" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">浙ICP备2025187466号</a>
+      <a class="white gongan" href="https://www.beian.gov.cn/portal/registerSystemInfo?recordcode=33030402001483" target="_blank" rel="noopener noreferrer">
+        <img src="https://www.937788.xyz/gonganbeian.png" alt="公安备案图标" />
+        <span>浙公网安备33030402001483号</span>
+      </a>
+    </footer>
+  </div>
+
+  <script>
+    const DB_NAME = 'offline-password-manager-db';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'vault';
+    const RECORD_KEY = 'items';
+    const state = {
+      items: [],
+      query: '',
+      editingId: null,
+      showPasswords: false,
+      dbReady: null
+    };
+
+    const els = {
+      statCount: document.getElementById('statCount'),
+      statShown: document.getElementById('statShown'),
+      searchInput: document.getElementById('searchInput'),
+      exportBtn: document.getElementById('exportBtn'),
+      importInput: document.getElementById('importInput'),
+      clearBtn: document.getElementById('clearBtn'),
+      formTitle: document.getElementById('formTitle'),
+      nameInput: document.getElementById('nameInput'),
+      accountInput: document.getElementById('accountInput'),
+      passwordInput: document.getElementById('passwordInput'),
+      linkInput: document.getElementById('linkInput'),
+      tagInput: document.getElementById('tagInput'),
+      noteInput: document.getElementById('noteInput'),
+      saveBtn: document.getElementById('saveBtn'),
+      resetBtn: document.getElementById('resetBtn'),
+      toggleMaskBtn: document.getElementById('toggleMaskBtn'),
+      list: document.getElementById('list')
+    };
+
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    }
+
+    function toBase64(arrayBuffer) {
+      const bytes = new Uint8Array(arrayBuffer);
+      let binary = '';
+      for (let index = 0; index < bytes.length; index += 1) {
+        binary += String.fromCharCode(bytes[index]);
+      }
+      return btoa(binary);
+    }
+
+    function fromBase64(base64) {
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let index = 0; index < binary.length; index += 1) {
+        bytes[index] = binary.charCodeAt(index);
+      }
+      return bytes;
+    }
+
+    function getKeyMaterial() {
+      const secret = 'offline-password-manager-static-key-v1';
+      return crypto.subtle.importKey('raw', new TextEncoder().encode(secret), 'PBKDF2', false, ['deriveKey']);
+    }
+
+    function derivePasswordKey(password, salt) {
+      return crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']).then(keyMaterial => crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+        keyMaterial,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      ));
+    }
+
+    async function deriveKey(salt) {
+      const keyMaterial = await getKeyMaterial();
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+        keyMaterial,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    async function encryptPayload(payload) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const key = await deriveKey(salt);
+      const encoded = new TextEncoder().encode(JSON.stringify(payload));
+      const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoded);
+      return {
+        format: 'encrypted-password-vault',
+        algorithm: 'AES-256-GCM',
+        salt: toBase64(salt),
+        iv: toBase64(iv),
+        cipher: toBase64(cipher)
+      };
+    }
+
+    async function encryptPayloadWithPassword(payload, password) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const key = await derivePasswordKey(password, salt);
+      const encoded = new TextEncoder().encode(JSON.stringify(payload));
+      const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoded);
+      return {
+        format: 'encrypted-password-vault',
+        algorithm: 'AES-256-GCM',
+        salt: toBase64(salt),
+        iv: toBase64(iv),
+        cipher: toBase64(cipher)
+      };
+    }
+
+    async function createPasswordVerifier(password) {
+      return encryptPayloadWithPassword({ value: 'ok' }, password);
+    }
+
+    async function decryptPayload(envelope) {
+      const salt = fromBase64(envelope.salt);
+      const iv = fromBase64(envelope.iv);
+      const cipher = fromBase64(envelope.cipher);
+      const key = await deriveKey(salt);
+      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher);
+      return JSON.parse(new TextDecoder().decode(plain));
+    }
+
+    async function decryptPayloadWithPassword(envelope, password) {
+      const salt = fromBase64(envelope.salt);
+      const iv = fromBase64(envelope.iv);
+      const cipher = fromBase64(envelope.cipher);
+      const key = await derivePasswordKey(password, salt);
+      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher);
+      return JSON.parse(new TextDecoder().decode(plain));
+    }
+
+    function openDatabase() {
+      if (state.dbReady) return state.dbReady;
+      state.dbReady = new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      return state.dbReady;
+    }
+
+    async function readStore() {
+      const db = await openDatabase();
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction(STORE_NAME, 'readonly');
+        const store = transaction.objectStore(STORE_NAME);
+        const request = store.get(RECORD_KEY);
+        request.onsuccess = async () => {
+          const value = request.result;
+          if (!value) {
+            resolve([]);
+            return;
+          }
+          try {
+            const decoded = await decryptPayload(value);
+            resolve(Array.isArray(decoded) ? decoded : []);
+          } catch {
+            resolve([]);
+          }
+        };
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function writeStore(items) {
+      const db = await openDatabase();
+      const encrypted = await encryptPayload(items);
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction(STORE_NAME, 'readwrite');
+        const store = transaction.objectStore(STORE_NAME);
+        const request = store.put(encrypted, RECORD_KEY);
+        request.onsuccess = () => resolve();
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function load() {
+      try {
+        state.items = await readStore();
+      } catch {
+        state.items = [];
+      }
+    }
+
+    async function save() {
+      await writeStore(state.items);
+    }
+
+    function filteredItems() {
+      const query = state.query.trim().toLowerCase();
+      if (!query) return state.items;
+      return state.items.filter(item => [item.name, item.account, item.password, item.note, item.link, item.tag].some(value => String(value || '').toLowerCase().includes(query)));
+    }
+
+    function render() {
+      const items = filteredItems();
+      els.statCount.textContent = state.items.length;
+      els.statShown.textContent = items.length;
+
+      if (!items.length) {
+        els.list.innerHTML = '<div class="empty">暂无匹配记录，试试新增一条，或者清空搜索关键字。</div>';
+        return;
+      }
+
+      els.list.innerHTML = items.map(item => {
+        const masked = state.showPasswords ? escapeHtml(item.password || '') : '••••••••••••';
+        return `
+          <article class="record${item.hidden ? ' is-hidden' : ''}" data-id="${item.id}">
+            <div class="record-head">
+              <div>
+                <h3>${escapeHtml(item.name || '(未命名)')}</h3>
+                <div class="meta">更新于 ${formatDate(item.updatedAt)}</div>
+              </div>
+              <div class="record-actions">
+                <button data-action="copy-name">复制名称</button>
+                <button data-action="copy-account">复制账号</button>
+                <button data-action="copy-password">复制密码</button>
+              </div>
+            </div>
+            <div class="tags">
+              <span class="tag">账号：${escapeHtml(item.account || '空')}</span>
+              <span class="tag">密码：${escapeHtml(masked)}</span>
+              ${item.tag ? `<span class="tag">标签：${escapeHtml(item.tag)}</span>` : ''}
+              ${item.link ? `<a class="tag" href="${escapeAttr(item.link)}" target="_blank" rel="noopener noreferrer">打开链接</a>` : ''}
+            </div>
+            <div class="meta" style="white-space:pre-wrap; word-break:break-word;">${escapeHtml(item.note || '无备注')}</div>
+            <div class="record-actions">
+              <button data-action="edit">编辑</button>
+              <button data-action="toggle-hide">隐藏</button>
+              <button data-action="delete">删除</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    function escapeAttr(text) {
+      return String(text)
+        .replaceAll('&', '&amp;')
+        .replaceAll('"', '&quot;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll("'", '&#39;');
+    }
+
+    function formatDate(value) {
+      return new Date(value).toLocaleString('zh-CN', { hour12: false });
+    }
+
+    function resetForm() {
+      state.editingId = null;
+      els.formTitle.textContent = '新增密码';
+      els.saveBtn.textContent = '保存记录';
+      els.nameInput.value = '';
+      els.accountInput.value = '';
+      els.passwordInput.value = '';
+      els.linkInput.value = '';
+      els.tagInput.value = '';
+      els.noteInput.value = '';
+    }
+
+    function fillForm(item) {
+      state.editingId = item.id;
+      els.formTitle.textContent = '编辑密码';
+      els.saveBtn.textContent = '更新记录';
+      els.nameInput.value = item.name || '';
+      els.accountInput.value = item.account || '';
+      els.passwordInput.value = item.password || '';
+      els.linkInput.value = item.link || '';
+      els.tagInput.value = item.tag || '';
+      els.noteInput.value = item.note || '';
+    }
+
+    function readForm() {
+      return {
+        name: els.nameInput.value.trim(),
+        account: els.accountInput.value.trim(),
+        password: els.passwordInput.value.trim(),
+        link: els.linkInput.value.trim(),
+        tag: els.tagInput.value.trim(),
+        note: els.noteInput.value.trim()
+      };
+    }
+
+    async function persistItem() {
+      const data = readForm();
+      if (!data.name || !data.password) {
+        alert('名称和密码不能为空');
+        return;
+      }
+
+      if (state.editingId) {
+        const item = state.items.find(entry => entry.id === state.editingId);
+        if (!item) return;
+        Object.assign(item, data, { updatedAt: Date.now() });
+      } else {
+        const duplicate = state.items.some(item => item.account === data.account && item.password === data.password);
+        if (duplicate) {
+          alert('账号和密码已存在，不能重复新增');
+          return;
+        }
+        state.items.unshift({ id: uid(), ...data, hidden: false, createdAt: Date.now(), updatedAt: Date.now() });
+      }
+
+      await save();
+      resetForm();
+      render();
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text || '');
+      } catch {
+        const temp = document.createElement('textarea');
+        temp.value = text || '';
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        temp.remove();
+      }
+    }
+
+    async function exportJson() {
+      const masterPassword = window.prompt('请输入导出主密码', '');
+      if (masterPassword === null) return;
+      if (!masterPassword.trim()) {
+        alert('主密码不能为空');
+        return;
+      }
+      const hint = window.prompt('请输入密码提示语（可留空）', '') || '';
+      const exportItems = state.items.filter(item => !item.hidden);
+      const meta = {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        hint,
+        password: await createPasswordVerifier(masterPassword),
+        items: await encryptPayloadWithPassword(exportItems, masterPassword)
+      };
+      const blob = new Blob([JSON.stringify({ format: 'encrypted-password-vault-file', ...meta }, null, 2)], { type: 'application/json' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      const exportTime = new Date();
+      const pad = value => String(value).padStart(2, '0');
+      const timestamp = `${exportTime.getFullYear()}-${pad(exportTime.getMonth() + 1)}-${pad(exportTime.getDate())}_${pad(exportTime.getHours())}-${pad(exportTime.getMinutes())}-${pad(exportTime.getSeconds())}`;
+      link.download = `password-vault-${timestamp}.json`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+      alert('已导出只读备份文件。为进一步降低误修改风险，请在文件管理器中也将文件属性设为只读。');
+    }
+
+    async function askImportPassword(hint) {
+      const promptText = hint ? `请输入导入密码\n提示：${hint}` : '请输入导入密码';
+      const password = window.prompt(promptText, '');
+      return password === null ? null : password;
+    }
+
+    async function importJson(file) {
+      const text = await file.text();
+      let parsed;
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        alert('JSON 格式无效');
+        return;
+      }
+
+      let incoming = [];
+      if (parsed && parsed.format === 'encrypted-password-vault-file' && parsed.password && parsed.items) {
+        try {
+          const password = await askImportPassword(parsed.hint || '');
+          if (password === null) return;
+          const passwordEnvelope = parsed.password;
+          const passwordData = await decryptPayloadWithPassword(passwordEnvelope, password);
+          if (!passwordData || !passwordData.value) {
+            alert('密码验证失败');
+            return;
+          }
+          const decoded = await decryptPayloadWithPassword(parsed.items, password);
+          incoming = Array.isArray(decoded) ? decoded : [];
+        } catch {
+          alert('加密文件读取失败或密码错误');
+          return;
+        }
+      } else {
+        incoming = Array.isArray(parsed) ? parsed : parsed.items;
+        if (!Array.isArray(incoming)) {
+          alert('未找到可导入的数据');
+          return;
+        }
+      }
+
+      const normalized = incoming
+        .filter(item => item && (item.name || item.account || item.password || item.note))
+        .map(item => ({
+          id: item.id || uid(),
+          name: String(item.name || ''),
+          account: String(item.account || ''),
+          password: String(item.password || ''),
+          link: String(item.link || ''),
+          tag: String(item.tag || ''),
+          note: String(item.note || ''),
+          hidden: Boolean(item.hidden),
+          createdAt: item.createdAt || Date.now(),
+          updatedAt: item.updatedAt || Date.now()
+        }));
+
+      if (!normalized.length) {
+        alert('没有可导入的有效记录');
+        return;
+      }
+
+      if (!confirm('确认导入？将与现有数据合并。')) return;
+
+      state.items = [...normalized, ...state.items];
+      await save();
+      render();
+    }
+
+    async function clearAll() {
+      if (!state.items.length) return;
+      if (!confirm('确认清空全部记录？此操作不可恢复。')) return;
+      state.items = [];
+      await save();
+      resetForm();
+      render();
+    }
+
+    els.searchInput.addEventListener('input', event => {
+      state.query = event.target.value;
+      render();
+    });
+
+    els.saveBtn.addEventListener('click', () => persistItem());
+    els.resetBtn.addEventListener('click', resetForm);
+    els.toggleMaskBtn.addEventListener('click', () => {
+      state.showPasswords = !state.showPasswords;
+      els.toggleMaskBtn.textContent = state.showPasswords ? '隐藏密码' : '显示密码';
+      render();
+    });
+    els.exportBtn.addEventListener('click', () => exportJson());
+    els.importInput.addEventListener('change', async event => {
+      const [file] = event.target.files;
+      if (file) await importJson(file);
+      event.target.value = '';
+    });
+    els.clearBtn.addEventListener('click', () => clearAll());
+
+    els.list.addEventListener('click', async event => {
+      const button = event.target.closest('button');
+      const itemNode = event.target.closest('[data-id]');
+      if (!button || !itemNode) return;
+      const item = state.items.find(entry => entry.id === itemNode.dataset.id);
+      if (!item) return;
+      const action = button.dataset.action;
+
+      if (action === 'edit') fillForm(item);
+      if (action === 'toggle-hide') {
+        item.hidden = !item.hidden;
+        item.updatedAt = Date.now();
+        await save();
+        render();
+      }
+      if (action === 'delete') {
+        if (confirm(`删除 ${item.name} ？`)) {
+          state.items = state.items.filter(entry => entry.id !== item.id);
+          await save();
+          render();
+        }
+      }
+      if (action === 'copy-name') await copyText(item.name);
+      if (action === 'copy-account') await copyText(item.account);
+      if (action === 'copy-password') await copyText(item.password);
+    });
+
+    els.list.addEventListener('dblclick', event => {
+      const itemNode = event.target.closest('[data-id]');
+      if (!itemNode) return;
+      const item = state.items.find(entry => entry.id === itemNode.dataset.id);
+      if (item) fillForm(item);
+    });
+
+    load().then(render);
+  </script>
+</body>
+</html>
