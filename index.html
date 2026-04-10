@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>离线密码管家</title>
+  <title>纯前端密码管理器</title>
   <style>
     :root {
       color-scheme: light;
@@ -159,6 +159,67 @@
       display: grid;
       gap: 12px;
       align-content: start;
+    }
+
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .tab-btn.is-active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+
+    .tab-panel {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text);
+      max-width: 100%;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+
+    .tab-panel[hidden] {
+      display: none;
+    }
+
+    .tab-panel h3 {
+      margin: 14px 0 6px;
+      font-size: 15px;
+    }
+
+    .tab-panel h3:first-child {
+      margin-top: 0;
+    }
+
+    .tab-panel p {
+      margin: 0 0 8px;
+    }
+
+    .tab-panel ul,
+    .tab-panel ol {
+      margin: 0 0 10px 20px;
+      padding: 0;
+    }
+
+    .tab-panel li {
+      margin-bottom: 6px;
     }
 
     .pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -403,6 +464,7 @@
     <section class="hero">
       <div class="card brand-card">
         <div class="nav-bar">
+          <!-- 作者：忆痕，yckj666@52pj -->
           <div class="brand-title">Offline Password Vault by yckj666@52pj</div>
           <div class="nav-links">
             <a class="nav-link" href="https://www.937788.xyz" target="_blank" rel="noopener noreferrer">忆痕·发布页</a>
@@ -411,30 +473,122 @@
         </div>
         <h1>纯前端密码管理器</h1>
         <div style="margin: 12px 0 0; padding: 14px 16px; border: 1px solid #d97706; background: #fffbeb; color: #92400e; border-radius: 10px; font-size: 16px; font-weight: 700; line-height: 1.7;">
-          温馨提示：如果本机为公用电脑，请在退出前点击“清空全部”，避免造成密码泄露。
+          温馨提示：如果本机为公用电脑，请在退出前点击“清空全部”，以清除浏览器本地缓存和保存的数据，避免他人直接查看密码。已导出的 JSON 备份文件是采用金融级加密的，只有输入正确的解锁密码后才能在本页面解密查看。
         </div>
-        <p class="lead" style="margin-top: 18px;">所有数据只保存在本地浏览器中，支持自定义名称、账号、密码、备注，提供搜索、导入导出与快速复制。可以直接双击打开使用，也适合继续二次开发成更完整的离线工具。</p>
+        <p class="lead" style="margin-top: 18px;">所有数据只保存在本地浏览器中，支持自定义名称/账号/密码/网站地址/标签/备注，提供搜索、导入导出与快速复制等功能。你可以<a href="https://yichuang.lanzouv.com/b0pnj2exc" target="_blank" rel="noopener noreferrer" style="color: #d97706; text-decoration: underline; font-weight: 700;">下载离线版单html文件</a>（下载密码：52pj），直接本地双击打开使用即可。</p>
         <div class="stats">
           <div class="stat"><strong id="statCount">0</strong><span>条已保存记录</span></div>
           <div class="stat"><strong id="statShown">0</strong><span>条当前筛选结果</span></div>
         </div>
       </div>
       <div class="card side-card">
-        <h2 style="margin:0; font-size:18px;">使用方式</h2>
-        <div class="hint" style="margin:0; font-size:14px; line-height:1.5; color: var(--text); max-width: 100%;">
-          <div style="margin-bottom:6px; font-weight:700;">1. 新增记录</div>
-          <div style="margin-bottom:8px;">填写名称/账号/密码，可选链接和备注，然后点“保存记录”。</div>
-          <div style="margin-bottom:6px; font-weight:700;">2. 搜索记录</div>
-          <div style="margin-bottom:8px;">在上方搜索框输入关键词，可同时搜名称/账号/密码/备注/链接。</div>
-		  <div style="margin-bottom:8px;">搜索后，若点击“导出JSON”按钮可导出搜索结果的备份。</div>
-          <div style="margin-bottom:6px; font-weight:700;">3. 导出备份</div>
-          <div style="margin-bottom:8px;">点击“导出JSON”，输入主密码和提示语后生成加密备份文件。</div>
-          <div style="margin-bottom:6px; font-weight:700;">4. 导入备份</div>
-          <div style="margin-bottom:8px;">点击“导入JSON”，选择备份文件后输入密码即可恢复数据。</div>
-          <div style="margin-bottom:6px; font-weight:700;">5. 编辑与复制</div>
-          <div style="margin-bottom:8px;">双击记录可编辑，单条按钮可复制名称/账号/密码，链接可打开。</div>
-          <div style="margin-bottom:6px; font-weight:700;">6. 清空数据</div>
-          <div style="margin-bottom:0;">本机为公用电脑时，请退出前点击“清空全部”。</div>
+        <div class="tab-bar" role="tablist" aria-label="帮助内容切换">
+          <button class="tab-btn is-active" type="button" data-tab-target="usageWay" aria-selected="true">使用方式</button>
+          <button class="tab-btn" type="button" data-tab-target="usageScene" aria-selected="false">使用场景</button>
+        </div>
+        <div id="usageWay" class="tab-panel" role="tabpanel">
+          <h3>1. 新增记录</h3>
+          <p>填写名称/账号/密码，可选链接、标签和备注，然后点“保存记录”。如果名称或密码为空，系统会提示无法保存。</p>
+          <h3>2. 自动查重</h3>
+          <p>新增时会自动检查名称、账号、密码是否与现有记录完全重复，只有三项都一致才会判定为重复，避免误拦截相似记录。</p>
+          <h3>3. 搜索记录</h3>
+          <p>在上方搜索框输入关键词，支持空格或逗号分隔多个关键字，任意一个关键字命中名称、账号、密码、备注、链接或标签即可显示结果。</p>
+          <h3>4. 导出备份</h3>
+          <p>点击“导出 JSON”，输入主密码和提示语后生成加密备份文件。导出的文件可用于后续恢复数据。</p>
+          <p>搜索后，点击“导出 JSON”按钮，可导出当前未隐藏、且符合搜索条件的记录。</p>
+          <h3>5. 导入备份</h3>
+          <p>点击“导入 JSON”，选择备份文件后输入密码即可恢复数据。导入内容会与当前记录合并，不会覆盖原有数据。</p>
+          <h3>6. 编辑与复制</h3>
+          <p>双击记录可编辑，单条按钮可复制名称、账号或密码，链接可直接打开。</p>
+          <h3>7. 隐藏记录</h3>
+          <p>点击“隐藏”会把该条记录标记为隐藏，列表里会变灰但不会删除；再次点击可恢复显示。</p>
+          <h3>8. 清空数据</h3>
+          <p>本机为公用电脑时，请退出前点击“清空全部”。该操作会删除浏览器本地保存的数据，且不可恢复，不会删除已经备份导出的 JSON 文件。</p>
+          <h3>9. 备份安全</h3>
+          <p>已导出的 JSON 备份使用主密码加密，只有在本页面输入正确的解锁密码后才能解密查看。他人即使拿到 JSON 文件，但不知道主密码和解码网站，也是无法破解的，请放心使用。</p>
+        </div>
+        <div id="usageScene" class="tab-panel" role="tabpanel" hidden>
+          <p>这个工具适合那些希望把密码、账号和相关说明放在本地离线管理的人。它不依赖云端登录，也不需要安装数据库、服务器或额外软件，打开页面就能直接使用，因此特别适合以下场景：</p>
+          <h3>1. 个人日常账号管理</h3>
+          <p>适合管理个人常用网站的登录信息，比如邮箱、论坛、购物网站、社交平台、网盘、视频平台、游戏账号、开发者账号等。你可以为每条记录保存名称、账号、密码、链接、标签和备注，方便把“站点名 + 登录名 + 密码 + 备注”集中整理在一起。</p>
+          <ul>
+            <li>网站名称可以写成“GitHub”“微信公众平台”“公司邮箱”“淘宝”“知乎”等</li>
+            <li>账号字段可以写登录邮箱、手机号、用户名或工号</li>
+            <li>备注字段可以记录验证码邮箱、备用手机、绑定说明、两步验证提示、找回方式</li>
+            <li>标签字段可以标记“工作”“私人”“重要”“长期使用”“临时账号”等</li>
+          </ul>
+          <p>这种场景下，它更像一个本地整理工具，而不是在线同步的账户系统。适合习惯把重要信息留在自己电脑里的用户。</p>
+          <h3>2. 工作和项目账号整理</h3>
+          <p>如果你经常接触多个项目、多个后台、多个测试环境，这个页面也适合用来整理工作相关账号。比如：</p>
+          <ul>
+            <li>公司内部系统账号</li>
+            <li>测试环境账号</li>
+            <li>服务器面板登录信息</li>
+            <li>云平台控制台账号</li>
+            <li>第三方 API 平台账号</li>
+            <li>交付项目需要的临时访问账号</li>
+          </ul>
+          <p>在工作场景里，最常见的问题不是“记不住一个密码”，而是“同时有很多账号，不知道哪个是哪个”。这个工具可以把名称、账号、密码和备注固定在一条记录里，减少靠记忆和聊天记录找信息的成本。你还可以通过隐藏功能把不常用但又暂时不能删掉的记录收起来，保持列表清爽。</p>
+          <h3>3. 临时账号和测试数据管理</h3>
+          <p>如果你经常注册临时账号、测试账号，或者在不同网站上反复创建短期使用的账户，这个工具也很适合。你可以把：</p>
+          <ul>
+            <li>临时注册账号</li>
+            <li>一次性测试账号</li>
+            <li>演示账号</li>
+            <li>活动账号</li>
+            <li>过渡期账号</li>
+          </ul>
+          <p>统一保存到本地，并在备注里写清楚用途、到期时间、是否可以删除、是否已经导出备份等信息。这样在后续清理时，不需要再逐个翻查网页、聊天记录或者浏览器自动保存记录。</p>
+          <h3>4. 公用电脑或多设备环境下的本地管理</h3>
+          <p>如果你在办公室、实验室、共享电脑、临时借用电脑上需要短时查看或整理账号，这个工具也能作为临时离线方案使用。它的核心特点是：</p>
+          <ul>
+            <li>数据保存在本地浏览器中</li>
+            <li>退出前可以一键清空本地数据</li>
+            <li>导出的 JSON 备份是加密的</li>
+            <li>没有主密码时，别人拿到备份文件也无法直接查看内容</li>
+          </ul>
+          <p>这类场景下，适合做临时管理和短期使用，但不建议把公用电脑当作长期保存位置。更稳妥的做法是：查看完后立即清空本地数据，再把需要长期保留的内容导出成加密备份文件自己带走。</p>
+          <h3>5. 断网或弱网环境下使用</h3>
+          <p>当你处在没有网络、网络不稳定，或者不方便登录在线密码库的情况下，这个页面仍然可以工作。因为它是纯前端页面，只要本地浏览器可用，就可以完成新增、搜索、编辑、导入和导出。适合：</p>
+          <ul>
+            <li>飞行途中临时整理账号</li>
+            <li>出差时在笔记本上查看本地记录</li>
+            <li>内网电脑无法访问外部服务时使用</li>
+            <li>不想把账号信息放到云端时使用</li>
+          </ul>
+          <p>对这类用户来说，离线是核心价值。它牺牲了云同步能力，换来的是更简单的依赖、更少的外部暴露面和更高的本地可控性。</p>
+          <h3>6. 数据备份和迁移</h3>
+          <p>很多人使用密码工具时最担心的是“换电脑怎么办”“浏览器清理后怎么办”。这个工具的使用场景也包括备份和迁移：</p>
+          <ul>
+            <li>在旧电脑上导出加密 JSON 备份</li>
+            <li>在新电脑上导入备份并输入主密码解密</li>
+            <li>在同一台电脑上定期导出备份，防止浏览器数据意外丢失</li>
+            <li>给重要记录做离线归档，避免单点故障</li>
+          </ul>
+          <p>如果你希望更方便地长期管理备份文件，建议按时间、用途或设备名称导出多份 JSON 备份，并自行改成容易识别的文件名。比如可以按“日期 + 场景 + 版本号”来命名：</p>
+          <ul>
+            <li>2026-04-10_忆痕的工作账号_备份_v1.json</li>
+            <li>2026-04-10_忆痕的个人账号_备份_v1.json</li>
+            <li>2026-04-10_测试环境_备份_v2.json</li>
+            <li>2026-04-10_项目交接_备份_v3.json</li>
+          </ul>
+          <p>这样做的好处是，你可以同时保留多个备份版本，后续恢复时也更容易区分“哪一份是工作用”“哪一份是个人用”“哪一份是最近一次导出的版本”。如果操作系统支持，建议右键这些备份文件将属性设置为“只读”，这样可以降低误修改、误覆盖或误删除的概率，也更适合做长期归档管理。</p>
+          <p>这意味着它不仅是一个“记密码”的页面，也可以作为一种离线备份格式。只要你妥善保管主密码和备份文件，就可以在新环境里恢复数据。</p>
+          <h3>7. 给非技术用户做的本地工具</h3>
+          <p>这个页面也适合做成给家人、同事、同学使用的简单本地工具。因为它的操作路径比较明确：</p>
+          <ol>
+            <li>打开页面</li>
+            <li>填写名称、账号、密码</li>
+            <li>保存记录</li>
+            <li>搜索或复制需要的信息</li>
+            <li>需要长期保存时导出备份</li>
+          </ol>
+          <p>对于不想安装复杂软件的人来说，这种“一页打开就能用”的方式更容易接受。只要把使用说明写清楚，非技术用户也能快速上手。</p>
+          <h3>8. 分享前的筛选和隐藏</h3>
+          <p>有些时候，你不是在单独管理自己的一套账号，而是在和同事、家人、搭档一起查看某些需要共享的信息，比如项目后台、活动账号、临时测试账号、公共服务账号，或者某个小组里共同维护的登录信息。这个时候，搜索功能可以帮助你快速把相关记录找出来，但搜索结果里往往会混进一些不想分享的记录。</p>
+          <p>这时最实用的做法就是先把不想分享的记录点成隐藏。隐藏后，这些记录仍然保留在本地，不会被删除，也不会影响你后续自己查找和管理；但在你准备导出和分享之前，可以先把列表整理成一个更适合给别人看的版本。</p>
+          <p>实际操作上，你可以先搜索出相关记录，再把不需要分享的部分隐藏起来，最后导出真正想要分享的那一部分 JSON 备份，发给对应的人。这样可以避免把不该共享的账号、密码、备注一并带出去，也更适合临时协作、现场演示、账号交接、给指定对象传递凭证等场景。</p>
+          <p>这个场景下，隐藏功能的作用不是“删除”或“永久封存”，而是做一个轻量的展示控制和导出筛选辅助：你可以先筛掉不想给别人看的内容，再只导出需要分享的部分，让分享过程更可控。</p>
         </div>
       </div>
     </section>
@@ -452,7 +606,7 @@
         <button id="clearBtn" class="btn danger">清空全部</button>
       </div>
       <div class="search-row">
-        <div class="hint" style="margin:0;">支持实时搜索，双击列表项可编辑。</div>
+        <div class="hint" style="margin:0;">支持实时搜索，可用空格或逗号输入多个关键字，例如“gmail 123”。</div>
       </div>
     </section>
 
@@ -686,11 +840,22 @@
     async function save() {
       await writeStore(state.items);
     }
+    
+    function matchesKeywords(item, keywords) {
+      const searchableText = [item.name, item.account, item.password, item.note, item.link, item.tag]
+        .map(value => String(value || '').toLowerCase())
+        .join(' ');
+      return keywords.some(keyword => searchableText.includes(keyword));
+    }
 
     function filteredItems() {
-      const query = state.query.trim().toLowerCase();
-      if (!query) return state.items;
-      return state.items.filter(item => [item.name, item.account, item.password, item.note, item.link, item.tag].some(value => String(value || '').toLowerCase().includes(query)));
+      const keywords = state.query
+        .trim()
+        .toLowerCase()
+        .split(/[\s,，]+/)
+        .filter(Boolean);
+      if (!keywords.length) return state.items;
+      return state.items.filter(item => matchesKeywords(item, keywords));
     }
 
     function render() {
@@ -769,6 +934,19 @@
       els.noteInput.value = '';
     }
 
+    function activateTab(tabName) {
+      const panels = ['usageWay', 'usageScene'];
+      panels.forEach(panelId => {
+        const panel = document.getElementById(panelId);
+        if (panel) panel.hidden = panelId !== tabName;
+      });
+      document.querySelectorAll('[data-tab-target]').forEach(button => {
+        const active = button.dataset.tabTarget === tabName;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-selected', String(active));
+      });
+    }
+
     function fillForm(item) {
       state.editingId = item.id;
       els.formTitle.textContent = '编辑密码';
@@ -794,8 +972,8 @@
 
     async function persistItem() {
       const data = readForm();
-      if (!data.name || !data.password) {
-        alert('名称和密码不能为空');
+      if (!data.name || !data.account || !data.password) {
+        alert('名称、账号、密码不能为空');
         return;
       }
 
@@ -804,9 +982,9 @@
         if (!item) return;
         Object.assign(item, data, { updatedAt: Date.now() });
       } else {
-        const duplicate = state.items.some(item => item.account === data.account && item.password === data.password);
+        const duplicate = state.items.some(item => item.name === data.name && item.account === data.account && item.password === data.password);
         if (duplicate) {
-          alert('账号和密码已存在，不能重复新增');
+          alert('该记录已存在，不能重复新增');
           return;
         }
         state.items.unshift({ id: uid(), ...data, hidden: false, createdAt: Date.now(), updatedAt: Date.now() });
@@ -855,7 +1033,6 @@
       link.download = `password-vault-${timestamp}.json`;
       link.click();
       URL.revokeObjectURL(link.href);
-      alert('已导出只读备份文件。为进一步降低误修改风险，请在文件管理器中也将文件属性设为只读。');
     }
 
     async function askImportPassword(hint) {
@@ -919,7 +1096,7 @@
         return;
       }
 
-      if (!confirm('确认导入？将与现有数据合并。')) return;
+      if (!confirm('请确认是否导入？导入后将与现有数据合并。')) return;
 
       state.items = [...normalized, ...state.items];
       await save();
@@ -928,7 +1105,7 @@
 
     async function clearAll() {
       if (!state.items.length) return;
-      if (!confirm('确认清空全部记录？此操作不可恢复。')) return;
+      if (!confirm('请确认是否清空全部记录？此操作不可恢复。')) return;
       state.items = [];
       await save();
       resetForm();
@@ -954,6 +1131,9 @@
       event.target.value = '';
     });
     els.clearBtn.addEventListener('click', () => clearAll());
+    document.querySelectorAll('[data-tab-target]').forEach(button => {
+      button.addEventListener('click', () => activateTab(button.dataset.tabTarget));
+    });
 
     els.list.addEventListener('click', async event => {
       const button = event.target.closest('button');
@@ -971,7 +1151,7 @@
         render();
       }
       if (action === 'delete') {
-        if (confirm(`删除 ${item.name} ？`)) {
+        if (confirm(`请确认是否删除 ${item.name} ？`)) {
           state.items = state.items.filter(entry => entry.id !== item.id);
           await save();
           render();
@@ -989,6 +1169,7 @@
       if (item) fillForm(item);
     });
 
+    activateTab('usageWay');
     load().then(render);
   </script>
 </body>

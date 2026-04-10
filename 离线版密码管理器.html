@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>纯前端密码管理器</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --line: #d9dee7;
+      --text: #111827;
+      --muted: #6b7280;
+      --brand: #111827;
+      --good: #111827;
+      --warn: #111827;
+      --danger: #111827;
+      --shadow: none;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: Arial, "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .wrap {
+      width: min(1220px, calc(100% - 24px));
+      margin: 0 auto;
+      padding: 24px 0 40px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .record.is-hidden {
+      background: #eceff3;
+      border-color: #d9dee6;
+      opacity: 0.58;
+    }
+
+    .brand-card {
+      padding: 22px;
+    }
+
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .brand-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--text);
+      background: #fff;
+      text-decoration: none;
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 12px;
+    }
+
+    h1 {
+      margin: 14px 0 10px;
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.05;
+    }
+
+    .lead {
+      margin: 0;
+      color: var(--muted);
+      max-width: 78ch;
+      line-height: 1.7;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .stat {
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 22px;
+      margin-bottom: 4px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .side-card {
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: 13px;
+      line-height: 1;
+    }
+
+    .tab-btn.is-active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+
+    .tab-panel {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text);
+      max-width: 100%;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+
+    .tab-panel[hidden] {
+      display: none;
+    }
+
+    .tab-panel h3 {
+      margin: 14px 0 6px;
+      font-size: 15px;
+    }
+
+    .tab-panel h3:first-child {
+      margin-top: 0;
+    }
+
+    .tab-panel p {
+      margin: 0 0 8px;
+    }
+
+    .tab-panel ul,
+    .tab-panel ol {
+      margin: 0 0 10px 20px;
+      padding: 0;
+    }
+
+    .tab-panel li {
+      margin-bottom: 6px;
+    }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .pill.good, .pill.brand, .pill.warn { color: var(--muted); }
+
+    .toolbar, .form-grid, .search-row {
+      display: grid;
+      gap: 12px;
+    }
+
+    .toolbar {
+      grid-template-columns: 1.1fr 0.8fr auto auto;
+      margin-bottom: 14px;
+    }
+
+    .toolbar .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .toolbar .actions > * {
+      width: 100%;
+    }
+
+    .search-row {
+      grid-template-columns: 1fr auto;
+      margin-bottom: 14px;
+    }
+
+    input, textarea, button, select {
+      font: inherit;
+    }
+
+    .field {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 11px 12px;
+      outline: none;
+      transition: border-color .18s ease, background .18s ease;
+    }
+
+    .field:focus {
+      border-color: #9ca3af;
+      background: #fff;
+    }
+
+    textarea.field { min-height: 96px; resize: vertical; }
+
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 14px;
+      cursor: pointer;
+      color: #fff;
+      background: var(--brand);
+      font-weight: 600;
+      box-shadow: none;
+    }
+
+    .btn.secondary {
+      color: var(--text);
+      background: #fff;
+      border: 1px solid var(--line);
+      box-shadow: none;
+    }
+
+    .btn.danger {
+      color: white;
+      background: #111827;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      padding: 16px;
+    }
+
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+    }
+
+    .form-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .form-grid .full { grid-column: 1 / -1; }
+
+    .hint {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .record {
+      padding: 16px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+      display: grid;
+      gap: 10px;
+    }
+
+    .record-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .record h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #f9fafb;
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-size: 12px;
+      word-break: break-all;
+    }
+
+    .record-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .record-actions button {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .empty {
+      padding: 34px 18px;
+      color: var(--muted);
+      text-align: center;
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .footer-note {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .beian {
+      margin-top: 18px;
+      padding: 14px 0 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .beian .notice {
+      color: #ff0000;
+    }
+
+    .beian a {
+      color: #000000;
+      text-decoration: none;
+    }
+
+    .beian .gongan {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .beian .gongan img {
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+
+    .beian .black {
+      color: #000000;
+    }
+
+    @media (max-width: 960px) {
+      .hero, .grid, .toolbar { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="card brand-card">
+        <div class="nav-bar">
+          <!-- 作者：忆痕，yckj666@52pj -->
+          <div class="brand-title">Offline Password Vault by yckj666@52pj</div>
+          <div class="nav-links">
+            <a class="nav-link" href="https://www.937788.xyz" target="_blank" rel="noopener noreferrer">忆痕·发布页</a>
+            <a class="nav-link" href="https://github.com/a937750307" target="_blank" rel="noopener noreferrer">Github</a>
+          </div>
+        </div>
+        <h1>纯前端密码管理器（离线版）</h1>
+        <div style="margin: 12px 0 0; padding: 14px 16px; border: 1px solid #d97706; background: #fffbeb; color: #92400e; border-radius: 10px; font-size: 16px; font-weight: 700; line-height: 1.7;">
+          温馨提示：当前你正在使用离线文件，把这个离线 HTML 文件带走，只会带走程序本身，不会自动带走当前这台电脑里浏览器已经保存的数据。若本机为公用电脑，请在退出前点击“清空全部”，以删除浏览器本地缓存和保存的数据。已导出的 JSON 备份文件是采用金融级加密的，只有输入正确的解锁密码后才能在本页面解密查看。
+        </div>
+        <p class="lead" style="margin-top: 18px;">所有数据只保存在本地浏览器中，支持自定义名称/账号/密码/网站地址/标签/备注，提供搜索、导入导出与快速复制等功能</p>
+        <div class="stats">
+          <div class="stat"><strong id="statCount">0</strong><span>条已保存记录</span></div>
+          <div class="stat"><strong id="statShown">0</strong><span>条当前筛选结果</span></div>
+        </div>
+      </div>
+      <div class="card side-card">
+        <div class="tab-bar" role="tablist" aria-label="帮助内容切换">
+          <button class="tab-btn is-active" type="button" data-tab-target="usageWay" aria-selected="true">使用方式</button>
+          <button class="tab-btn" type="button" data-tab-target="usageScene" aria-selected="false">使用场景</button>
+        </div>
+        <div id="usageWay" class="tab-panel" role="tabpanel">
+          <h3>1. 新增记录</h3>
+          <p>填写名称/账号/密码，可选链接、标签和备注，然后点“保存记录”。如果名称或密码为空，系统会提示无法保存。</p>
+          <h3>2. 自动查重</h3>
+          <p>新增时会自动检查名称、账号、密码是否与现有记录完全重复，只有三项都一致才会判定为重复，避免误拦截相似记录。</p>
+          <h3>3. 搜索记录</h3>
+          <p>在上方搜索框输入关键词，支持空格或逗号分隔多个关键字，任意一个关键字命中名称、账号、密码、备注、链接或标签即可显示结果。</p>
+          <h3>4. 导出备份</h3>
+          <p>点击“导出 JSON”，输入主密码和提示语后生成加密备份文件。导出的文件可用于后续恢复数据。</p>
+          <p>搜索后，点击“导出 JSON”按钮，可导出当前未隐藏、且符合搜索条件的记录。</p>
+          <h3>5. 导入备份</h3>
+          <p>点击“导入 JSON”，选择备份文件后输入密码即可恢复数据。导入内容会与当前记录合并，不会覆盖原有数据。</p>
+          <h3>6. 编辑与复制</h3>
+          <p>双击记录可编辑，单条按钮可复制名称、账号或密码，链接可直接打开。</p>
+          <h3>7. 隐藏记录</h3>
+          <p>点击“隐藏”会把该条记录标记为隐藏，列表里会变灰但不会删除；再次点击可恢复显示。</p>
+          <h3>8. 清空数据</h3>
+          <p>本机为公用电脑时，请退出前点击“清空全部”。该操作会删除浏览器本地保存的数据，且不可恢复，不会删除已经备份导出的 JSON 文件。</p>
+          <h3>9. 备份安全</h3>
+          <p>已导出的 JSON 备份使用主密码加密，只有在本页面输入正确的解锁密码后才能解密查看。他人即使拿到 JSON 文件，但不知道主密码和解码网站，也是无法破解的，请放心使用。</p>
+        </div>
+        <div id="usageScene" class="tab-panel" role="tabpanel" hidden>
+          <p>这个工具适合那些希望把密码、账号和相关说明放在本地离线管理的人。它不依赖云端登录，也不需要安装数据库、服务器或额外软件，打开页面就能直接使用，因此特别适合以下场景：</p>
+          <h3>1. 个人日常账号管理</h3>
+          <p>适合管理个人常用网站的登录信息，比如邮箱、论坛、购物网站、社交平台、网盘、视频平台、游戏账号、开发者账号等。你可以为每条记录保存名称、账号、密码、链接、标签和备注，方便把“站点名 + 登录名 + 密码 + 备注”集中整理在一起。</p>
+          <ul>
+            <li>网站名称可以写成“GitHub”“微信公众平台”“公司邮箱”“淘宝”“知乎”等</li>
+            <li>账号字段可以写登录邮箱、手机号、用户名或工号</li>
+            <li>备注字段可以记录验证码邮箱、备用手机、绑定说明、两步验证提示、找回方式</li>
+            <li>标签字段可以标记“工作”“私人”“重要”“长期使用”“临时账号”等</li>
+          </ul>
+          <p>这种场景下，它更像一个本地整理工具，而不是在线同步的账户系统。适合习惯把重要信息留在自己电脑里的用户。</p>
+          <h3>2. 工作和项目账号整理</h3>
+          <p>如果你经常接触多个项目、多个后台、多个测试环境，这个页面也适合用来整理工作相关账号。比如：</p>
+          <ul>
+            <li>公司内部系统账号</li>
+            <li>测试环境账号</li>
+            <li>服务器面板登录信息</li>
+            <li>云平台控制台账号</li>
+            <li>第三方 API 平台账号</li>
+            <li>交付项目需要的临时访问账号</li>
+          </ul>
+          <p>在工作场景里，最常见的问题不是“记不住一个密码”，而是“同时有很多账号，不知道哪个是哪个”。这个工具可以把名称、账号、密码和备注固定在一条记录里，减少靠记忆和聊天记录找信息的成本。你还可以通过隐藏功能把不常用但又暂时不能删掉的记录收起来，保持列表清爽。</p>
+          <h3>3. 临时账号和测试数据管理</h3>
+          <p>如果你经常注册临时账号、测试账号，或者在不同网站上反复创建短期使用的账户，这个工具也很适合。你可以把：</p>
+          <ul>
+            <li>临时注册账号</li>
+            <li>一次性测试账号</li>
+            <li>演示账号</li>
+            <li>活动账号</li>
+            <li>过渡期账号</li>
+          </ul>
+          <p>统一保存到本地，并在备注里写清楚用途、到期时间、是否可以删除、是否已经导出备份等信息。这样在后续清理时，不需要再逐个翻查网页、聊天记录或者浏览器自动保存记录。</p>
+          <h3>4. 公用电脑或多设备环境下的本地管理</h3>
+          <p>如果你在办公室、实验室、共享电脑、临时借用电脑上需要短时查看或整理账号，这个工具也能作为临时离线方案使用。它的核心特点是：</p>
+          <ul>
+            <li>数据保存在本地浏览器中</li>
+            <li>退出前可以一键清空本地数据</li>
+            <li>导出的 JSON 备份是加密的</li>
+            <li>没有主密码时，别人拿到备份文件也无法直接查看内容</li>
+          </ul>
+          <p>这类场景下，适合做临时管理和短期使用，但不建议把公用电脑当作长期保存位置。更稳妥的做法是：查看完后立即清空本地数据，再把需要长期保留的内容导出成加密备份文件自己带走。</p>
+          <h3>5. 断网或弱网环境下使用</h3>
+          <p>当你处在没有网络、网络不稳定，或者不方便登录在线密码库的情况下，这个页面仍然可以工作。因为它是纯前端页面，只要本地浏览器可用，就可以完成新增、搜索、编辑、导入和导出。适合：</p>
+          <ul>
+            <li>飞行途中临时整理账号</li>
+            <li>出差时在笔记本上查看本地记录</li>
+            <li>内网电脑无法访问外部服务时使用</li>
+            <li>不想把账号信息放到云端时使用</li>
+          </ul>
+          <p>对这类用户来说，离线是核心价值。它牺牲了云同步能力，换来的是更简单的依赖、更少的外部暴露面和更高的本地可控性。</p>
+          <h3>6. 数据备份和迁移</h3>
+          <p>很多人使用密码工具时最担心的是“换电脑怎么办”“浏览器清理后怎么办”。这个工具的使用场景也包括备份和迁移：</p>
+          <ul>
+            <li>在旧电脑上导出加密 JSON 备份</li>
+            <li>在新电脑上导入备份并输入主密码解密</li>
+            <li>在同一台电脑上定期导出备份，防止浏览器数据意外丢失</li>
+            <li>给重要记录做离线归档，避免单点故障</li>
+          </ul>
+          <p>如果你希望更方便地长期管理备份文件，建议按时间、用途或设备名称导出多份 JSON 备份，并自行改成容易识别的文件名。比如可以按“日期 + 场景 + 版本号”来命名：</p>
+          <ul>
+            <li>2026-04-10_忆痕的工作账号_备份_v1.json</li>
+            <li>2026-04-10_忆痕的个人账号_备份_v1.json</li>
+            <li>2026-04-10_测试环境_备份_v2.json</li>
+            <li>2026-04-10_项目交接_备份_v3.json</li>
+          </ul>
+          <p>这样做的好处是，你可以同时保留多个备份版本，后续恢复时也更容易区分“哪一份是工作用”“哪一份是个人用”“哪一份是最近一次导出的版本”。如果操作系统支持，建议右键这些备份文件将属性设置为“只读”，这样可以降低误修改、误覆盖或误删除的概率，也更适合做长期归档管理。</p>
+          <p>这意味着它不仅是一个“记密码”的页面，也可以作为一种离线备份格式。只要你妥善保管主密码和备份文件，就可以在新环境里恢复数据。</p>
+          <h3>7. 给非技术用户做的本地工具</h3>
+          <p>这个页面也适合做成给家人、同事、同学使用的简单本地工具。因为它的操作路径比较明确：</p>
+          <ol>
+            <li>打开页面</li>
+            <li>填写名称、账号、密码</li>
+            <li>保存记录</li>
+            <li>搜索或复制需要的信息</li>
+            <li>需要长期保存时导出备份</li>
+          </ol>
+          <p>对于不想安装复杂软件的人来说，这种“一页打开就能用”的方式更容易接受。只要把使用说明写清楚，非技术用户也能快速上手。</p>
+          <h3>8. 分享前的筛选和隐藏</h3>
+          <p>有些时候，你不是在单独管理自己的一套账号，而是在和同事、家人、搭档一起查看某些需要共享的信息，比如项目后台、活动账号、临时测试账号、公共服务账号，或者某个小组里共同维护的登录信息。这个时候，搜索功能可以帮助你快速把相关记录找出来，但搜索结果里往往会混进一些不想分享的记录。</p>
+          <p>这时最实用的做法就是先把不想分享的记录点成隐藏。隐藏后，这些记录仍然保留在本地，不会被删除，也不会影响你后续自己查找和管理；但在你准备导出和分享之前，可以先把列表整理成一个更适合给别人看的版本。</p>
+          <p>实际操作上，你可以先搜索出相关记录，再把不需要分享的部分隐藏起来，最后导出真正想要分享的那一部分 JSON 备份，发给对应的人。这样可以避免把不该共享的账号、密码、备注一并带出去，也更适合临时协作、现场演示、账号交接、给指定对象传递凭证等场景。</p>
+          <p>这个场景下，隐藏功能的作用不是“删除”或“永久封存”，而是做一个轻量的展示控制和导出筛选辅助：你可以先筛掉不想给别人看的内容，再只导出需要分享的部分，让分享过程更可控。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card panel" style="margin-bottom:18px;">
+      <div class="toolbar">
+        <input id="searchInput" class="field" placeholder="搜索名称、账号、密码、备注、链接..." />
+        <div class="actions">
+          <button id="exportBtn" class="btn secondary">导出 JSON</button>
+          <label class="btn secondary" style="display:inline-flex;align-items:center;justify-content:center;">
+            导入 JSON
+            <input id="importInput" type="file" accept="application/json" hidden />
+          </label>
+        </div>
+        <button id="clearBtn" class="btn danger">清空全部</button>
+      </div>
+      <div class="search-row">
+        <div class="hint" style="margin:0;">支持实时搜索，可用空格或逗号输入多个关键字，例如“gmail 123”。</div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card panel">
+        <h2 id="formTitle">新增记录</h2>
+        <div class="form-grid">
+          <input id="nameInput" class="field full" placeholder="(必填) 网站名称，例如：52pj" />
+          <input id="accountInput" class="field full" placeholder="(必填) 账号/用户名，例如：yckj666" />
+          <input id="passwordInput" class="field full" placeholder="(必填) 密码" type="password" />
+          <input id="linkInput" class="field full" placeholder="网站地址，例如：https://www.52pojie.cn" />
+          <input id="tagInput" class="field full" placeholder="标签，例如：工作 / 私人 / 重要" />
+          <textarea id="noteInput" class="field full" placeholder="备注，例如：注册邮箱、验证码提示、用途"></textarea>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
+          <button id="saveBtn" class="btn">保存记录</button>
+          <button id="resetBtn" class="btn secondary">重置</button>
+          <button id="toggleMaskBtn" class="btn secondary">显示密码</button>
+        </div>
+        <p class="footer-note">提示：这是纯前端版本，适合本机自用。若浏览器清理数据，记录会丢失，所以建议定期导出备份。</p>
+      </div>
+
+      <div class="card panel">
+        <h2>记录列表</h2>
+        <div id="list" class="list"></div>
+      </div>
+    </section>
+
+    <footer class="beian">
+      <span class="notice">本站内容仅供学习和交流，非商业用途</span>
+      <a class="white" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">浙ICP备2025187466号</a>
+      <a class="white gongan" href="https://www.beian.gov.cn/portal/registerSystemInfo?recordcode=33030402001483" target="_blank" rel="noopener noreferrer">
+        <span>浙公网安备33030402001483号</span>
+      </a>
+    </footer>
+  </div>
+
+  <script>
+    const DB_NAME = 'offline-password-manager-db';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'vault';
+    const RECORD_KEY = 'items';
+    const state = {
+      items: [],
+      query: '',
+      editingId: null,
+      showPasswords: false,
+      dbReady: null
+    };
+
+    const els = {
+      statCount: document.getElementById('statCount'),
+      statShown: document.getElementById('statShown'),
+      searchInput: document.getElementById('searchInput'),
+      exportBtn: document.getElementById('exportBtn'),
+      importInput: document.getElementById('importInput'),
+      clearBtn: document.getElementById('clearBtn'),
+      formTitle: document.getElementById('formTitle'),
+      nameInput: document.getElementById('nameInput'),
+      accountInput: document.getElementById('accountInput'),
+      passwordInput: document.getElementById('passwordInput'),
+      linkInput: document.getElementById('linkInput'),
+      tagInput: document.getElementById('tagInput'),
+      noteInput: document.getElementById('noteInput'),
+      saveBtn: document.getElementById('saveBtn'),
+      resetBtn: document.getElementById('resetBtn'),
+      toggleMaskBtn: document.getElementById('toggleMaskBtn'),
+      list: document.getElementById('list')
+    };
+
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    }
+
+    function toBase64(arrayBuffer) {
+      const bytes = new Uint8Array(arrayBuffer);
+      let binary = '';
+      for (let index = 0; index < bytes.length; index += 1) {
+        binary += String.fromCharCode(bytes[index]);
+      }
+      return btoa(binary);
+    }
+
+    function fromBase64(base64) {
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let index = 0; index < binary.length; index += 1) {
+        bytes[index] = binary.charCodeAt(index);
+      }
+      return bytes;
+    }
+
+    function getKeyMaterial() {
+      const secret = 'offline-password-manager-static-key-v1';
+      return crypto.subtle.importKey('raw', new TextEncoder().encode(secret), 'PBKDF2', false, ['deriveKey']);
+    }
+
+    function derivePasswordKey(password, salt) {
+      return crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']).then(keyMaterial => crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+        keyMaterial,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      ));
+    }
+
+    async function deriveKey(salt) {
+      const keyMaterial = await getKeyMaterial();
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+        keyMaterial,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    async function encryptPayload(payload) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const key = await deriveKey(salt);
+      const encoded = new TextEncoder().encode(JSON.stringify(payload));
+      const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoded);
+      return {
+        format: 'encrypted-password-vault',
+        algorithm: 'AES-256-GCM',
+        salt: toBase64(salt),
+        iv: toBase64(iv),
+        cipher: toBase64(cipher)
+      };
+    }
+
+    async function encryptPayloadWithPassword(payload, password) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const key = await derivePasswordKey(password, salt);
+      const encoded = new TextEncoder().encode(JSON.stringify(payload));
+      const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoded);
+      return {
+        format: 'encrypted-password-vault',
+        algorithm: 'AES-256-GCM',
+        salt: toBase64(salt),
+        iv: toBase64(iv),
+        cipher: toBase64(cipher)
+      };
+    }
+
+    async function createPasswordVerifier(password) {
+      return encryptPayloadWithPassword({ value: 'ok' }, password);
+    }
+
+    async function decryptPayload(envelope) {
+      const salt = fromBase64(envelope.salt);
+      const iv = fromBase64(envelope.iv);
+      const cipher = fromBase64(envelope.cipher);
+      const key = await deriveKey(salt);
+      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher);
+      return JSON.parse(new TextDecoder().decode(plain));
+    }
+
+    async function decryptPayloadWithPassword(envelope, password) {
+      const salt = fromBase64(envelope.salt);
+      const iv = fromBase64(envelope.iv);
+      const cipher = fromBase64(envelope.cipher);
+      const key = await derivePasswordKey(password, salt);
+      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher);
+      return JSON.parse(new TextDecoder().decode(plain));
+    }
+
+    function openDatabase() {
+      if (state.dbReady) return state.dbReady;
+      state.dbReady = new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      return state.dbReady;
+    }
+
+    async function readStore() {
+      const db = await openDatabase();
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction(STORE_NAME, 'readonly');
+        const store = transaction.objectStore(STORE_NAME);
+        const request = store.get(RECORD_KEY);
+        request.onsuccess = async () => {
+          const value = request.result;
+          if (!value) {
+            resolve([]);
+            return;
+          }
+          try {
+            const decoded = await decryptPayload(value);
+            resolve(Array.isArray(decoded) ? decoded : []);
+          } catch {
+            resolve([]);
+          }
+        };
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function writeStore(items) {
+      const db = await openDatabase();
+      const encrypted = await encryptPayload(items);
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction(STORE_NAME, 'readwrite');
+        const store = transaction.objectStore(STORE_NAME);
+        const request = store.put(encrypted, RECORD_KEY);
+        request.onsuccess = () => resolve();
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function load() {
+      try {
+        state.items = await readStore();
+      } catch {
+        state.items = [];
+      }
+    }
+
+    async function save() {
+      await writeStore(state.items);
+    }
+    
+    function matchesKeywords(item, keywords) {
+      const searchableText = [item.name, item.account, item.password, item.note, item.link, item.tag]
+        .map(value => String(value || '').toLowerCase())
+        .join(' ');
+      return keywords.some(keyword => searchableText.includes(keyword));
+    }
+
+    function filteredItems() {
+      const keywords = state.query
+        .trim()
+        .toLowerCase()
+        .split(/[\s,，]+/)
+        .filter(Boolean);
+      if (!keywords.length) return state.items;
+      return state.items.filter(item => matchesKeywords(item, keywords));
+    }
+
+    function render() {
+      const items = filteredItems();
+      els.statCount.textContent = state.items.length;
+      els.statShown.textContent = items.length;
+
+      if (!items.length) {
+        els.list.innerHTML = '<div class="empty">暂无匹配记录，试试新增一条，或者清空搜索关键字。</div>';
+        return;
+      }
+
+      els.list.innerHTML = items.map(item => {
+        const masked = state.showPasswords ? escapeHtml(item.password || '') : '••••••••••••';
+        return `
+          <article class="record${item.hidden ? ' is-hidden' : ''}" data-id="${item.id}">
+            <div class="record-head">
+              <div>
+                <h3>${escapeHtml(item.name || '(未命名)')}</h3>
+                <div class="meta">更新于 ${formatDate(item.updatedAt)}</div>
+              </div>
+              <div class="record-actions">
+                <button data-action="copy-name">复制名称</button>
+                <button data-action="copy-account">复制账号</button>
+                <button data-action="copy-password">复制密码</button>
+              </div>
+            </div>
+            <div class="tags">
+              <span class="tag">账号：${escapeHtml(item.account || '空')}</span>
+              <span class="tag">密码：${escapeHtml(masked)}</span>
+              ${item.tag ? `<span class="tag">标签：${escapeHtml(item.tag)}</span>` : ''}
+              ${item.link ? `<a class="tag" href="${escapeAttr(item.link)}" target="_blank" rel="noopener noreferrer">打开链接</a>` : ''}
+            </div>
+            <div class="meta" style="white-space:pre-wrap; word-break:break-word;">${escapeHtml(item.note || '无备注')}</div>
+            <div class="record-actions">
+              <button data-action="edit">编辑</button>
+              <button data-action="toggle-hide">隐藏</button>
+              <button data-action="delete">删除</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    function escapeAttr(text) {
+      return String(text)
+        .replaceAll('&', '&amp;')
+        .replaceAll('"', '&quot;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll("'", '&#39;');
+    }
+
+    function formatDate(value) {
+      return new Date(value).toLocaleString('zh-CN', { hour12: false });
+    }
+
+    function resetForm() {
+      state.editingId = null;
+      els.formTitle.textContent = '新增密码';
+      els.saveBtn.textContent = '保存记录';
+      els.nameInput.value = '';
+      els.accountInput.value = '';
+      els.passwordInput.value = '';
+      els.linkInput.value = '';
+      els.tagInput.value = '';
+      els.noteInput.value = '';
+    }
+
+    function activateTab(tabName) {
+      const panels = ['usageWay', 'usageScene'];
+      panels.forEach(panelId => {
+        const panel = document.getElementById(panelId);
+        if (panel) panel.hidden = panelId !== tabName;
+      });
+      document.querySelectorAll('[data-tab-target]').forEach(button => {
+        const active = button.dataset.tabTarget === tabName;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-selected', String(active));
+      });
+    }
+
+    function fillForm(item) {
+      state.editingId = item.id;
+      els.formTitle.textContent = '编辑密码';
+      els.saveBtn.textContent = '更新记录';
+      els.nameInput.value = item.name || '';
+      els.accountInput.value = item.account || '';
+      els.passwordInput.value = item.password || '';
+      els.linkInput.value = item.link || '';
+      els.tagInput.value = item.tag || '';
+      els.noteInput.value = item.note || '';
+    }
+
+    function readForm() {
+      return {
+        name: els.nameInput.value.trim(),
+        account: els.accountInput.value.trim(),
+        password: els.passwordInput.value.trim(),
+        link: els.linkInput.value.trim(),
+        tag: els.tagInput.value.trim(),
+        note: els.noteInput.value.trim()
+      };
+    }
+
+    async function persistItem() {
+      const data = readForm();
+      if (!data.name || !data.account || !data.password) {
+        alert('名称、账号、密码不能为空');
+        return;
+      }
+
+      if (state.editingId) {
+        const item = state.items.find(entry => entry.id === state.editingId);
+        if (!item) return;
+        Object.assign(item, data, { updatedAt: Date.now() });
+      } else {
+        const duplicate = state.items.some(item => item.name === data.name && item.account === data.account && item.password === data.password);
+        if (duplicate) {
+          alert('该记录已存在，不能重复新增');
+          return;
+        }
+        state.items.unshift({ id: uid(), ...data, hidden: false, createdAt: Date.now(), updatedAt: Date.now() });
+      }
+
+      await save();
+      resetForm();
+      render();
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text || '');
+      } catch {
+        const temp = document.createElement('textarea');
+        temp.value = text || '';
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        temp.remove();
+      }
+    }
+
+    async function exportJson() {
+      const masterPassword = window.prompt('请输入导出主密码', '');
+      if (masterPassword === null) return;
+      if (!masterPassword.trim()) {
+        alert('主密码不能为空');
+        return;
+      }
+      const hint = window.prompt('请输入密码提示语（可留空）', '') || '';
+      const exportItems = state.items.filter(item => !item.hidden);
+      const meta = {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        hint,
+        password: await createPasswordVerifier(masterPassword),
+        items: await encryptPayloadWithPassword(exportItems, masterPassword)
+      };
+      const blob = new Blob([JSON.stringify({ format: 'encrypted-password-vault-file', ...meta }, null, 2)], { type: 'application/json' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      const exportTime = new Date();
+      const pad = value => String(value).padStart(2, '0');
+      const timestamp = `${exportTime.getFullYear()}-${pad(exportTime.getMonth() + 1)}-${pad(exportTime.getDate())}_${pad(exportTime.getHours())}-${pad(exportTime.getMinutes())}-${pad(exportTime.getSeconds())}`;
+      link.download = `password-vault-${timestamp}.json`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+
+    async function askImportPassword(hint) {
+      const promptText = hint ? `请输入导入密码\n提示：${hint}` : '请输入导入密码';
+      const password = window.prompt(promptText, '');
+      return password === null ? null : password;
+    }
+
+    async function importJson(file) {
+      const text = await file.text();
+      let parsed;
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        alert('JSON 格式无效');
+        return;
+      }
+
+      let incoming = [];
+      if (parsed && parsed.format === 'encrypted-password-vault-file' && parsed.password && parsed.items) {
+        try {
+          const password = await askImportPassword(parsed.hint || '');
+          if (password === null) return;
+          const passwordEnvelope = parsed.password;
+          const passwordData = await decryptPayloadWithPassword(passwordEnvelope, password);
+          if (!passwordData || !passwordData.value) {
+            alert('密码验证失败');
+            return;
+          }
+          const decoded = await decryptPayloadWithPassword(parsed.items, password);
+          incoming = Array.isArray(decoded) ? decoded : [];
+        } catch {
+          alert('加密文件读取失败或密码错误');
+          return;
+        }
+      } else {
+        incoming = Array.isArray(parsed) ? parsed : parsed.items;
+        if (!Array.isArray(incoming)) {
+          alert('未找到可导入的数据');
+          return;
+        }
+      }
+
+      const normalized = incoming
+        .filter(item => item && (item.name || item.account || item.password || item.note))
+        .map(item => ({
+          id: item.id || uid(),
+          name: String(item.name || ''),
+          account: String(item.account || ''),
+          password: String(item.password || ''),
+          link: String(item.link || ''),
+          tag: String(item.tag || ''),
+          note: String(item.note || ''),
+          hidden: Boolean(item.hidden),
+          createdAt: item.createdAt || Date.now(),
+          updatedAt: item.updatedAt || Date.now()
+        }));
+
+      if (!normalized.length) {
+        alert('没有可导入的有效记录');
+        return;
+      }
+
+      if (!confirm('请确认是否导入？导入后将与现有数据合并。')) return;
+
+      state.items = [...normalized, ...state.items];
+      await save();
+      render();
+    }
+
+    async function clearAll() {
+      if (!state.items.length) return;
+      if (!confirm('请确认是否清空全部记录？此操作不可恢复。')) return;
+      state.items = [];
+      await save();
+      resetForm();
+      render();
+    }
+
+    els.searchInput.addEventListener('input', event => {
+      state.query = event.target.value;
+      render();
+    });
+
+    els.saveBtn.addEventListener('click', () => persistItem());
+    els.resetBtn.addEventListener('click', resetForm);
+    els.toggleMaskBtn.addEventListener('click', () => {
+      state.showPasswords = !state.showPasswords;
+      els.toggleMaskBtn.textContent = state.showPasswords ? '隐藏密码' : '显示密码';
+      render();
+    });
+    els.exportBtn.addEventListener('click', () => exportJson());
+    els.importInput.addEventListener('change', async event => {
+      const [file] = event.target.files;
+      if (file) await importJson(file);
+      event.target.value = '';
+    });
+    els.clearBtn.addEventListener('click', () => clearAll());
+    document.querySelectorAll('[data-tab-target]').forEach(button => {
+      button.addEventListener('click', () => activateTab(button.dataset.tabTarget));
+    });
+
+    els.list.addEventListener('click', async event => {
+      const button = event.target.closest('button');
+      const itemNode = event.target.closest('[data-id]');
+      if (!button || !itemNode) return;
+      const item = state.items.find(entry => entry.id === itemNode.dataset.id);
+      if (!item) return;
+      const action = button.dataset.action;
+
+      if (action === 'edit') fillForm(item);
+      if (action === 'toggle-hide') {
+        item.hidden = !item.hidden;
+        item.updatedAt = Date.now();
+        await save();
+        render();
+      }
+      if (action === 'delete') {
+        if (confirm(`请确认是否删除 ${item.name} ？`)) {
+          state.items = state.items.filter(entry => entry.id !== item.id);
+          await save();
+          render();
+        }
+      }
+      if (action === 'copy-name') await copyText(item.name);
+      if (action === 'copy-account') await copyText(item.account);
+      if (action === 'copy-password') await copyText(item.password);
+    });
+
+    els.list.addEventListener('dblclick', event => {
+      const itemNode = event.target.closest('[data-id]');
+      if (!itemNode) return;
+      const item = state.items.find(entry => entry.id === itemNode.dataset.id);
+      if (item) fillForm(item);
+    });
+
+    activateTab('usageWay');
+    load().then(render);
+  </script>
+</body>
+</html>
