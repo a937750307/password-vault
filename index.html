@@ -1009,7 +1009,7 @@
     }
 
     async function exportJson() {
-      const masterPassword = window.prompt('请输入导出主密码', '');
+      const masterPassword = window.prompt('请设置导出主密码（用于后续导入时恢复数据，请谨记）', '');
       if (masterPassword === null) return;
       if (!masterPassword.trim()) {
         alert('主密码不能为空');
