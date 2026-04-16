@@ -190,7 +190,7 @@
       line-height: 1.6;
       color: var(--text);
       max-width: 100%;
-      max-height: 360px;
+      max-height: 420px;
       overflow-y: auto;
       padding-right: 8px;
     }
@@ -467,15 +467,16 @@
           <!-- 作者：忆痕，yckj666@52pj -->
           <div class="brand-title">Offline Password Vault by yckj666@52pj</div>
           <div class="nav-links">
+            <a class="nav-link" href="https://pwdlist.937788.xyz/" target="_blank" rel="noopener noreferrer">密码生成器</a>
             <a class="nav-link" href="https://www.937788.xyz" target="_blank" rel="noopener noreferrer">忆痕·发布页</a>
             <a class="nav-link" href="https://github.com/a937750307" target="_blank" rel="noopener noreferrer">Github</a>
           </div>
         </div>
         <h1>纯前端密码管理器（离线版）</h1>
         <div style="margin: 12px 0 0; padding: 14px 16px; border: 1px solid #d97706; background: #fffbeb; color: #92400e; border-radius: 10px; font-size: 16px; font-weight: 700; line-height: 1.7;">
-          温馨提示：当前你正在使用离线文件，把这个离线 HTML 文件带走，只会带走程序本身，不会自动带走当前这台电脑里浏览器已经保存的数据。若本机为公用电脑，请在退出前点击“清空全部”，以删除浏览器本地缓存和保存的数据。已导出的 JSON 备份文件是采用金融级加密的，只有输入正确的解锁密码后才能在本页面解密查看。
+          温馨提示：当前你正在使用离线文件，把这个离线HTML文件带走，只会带走程序本身，不会自动带走当前这台电脑里浏览器已经保存的数据。为了最大限度保障密码安全，建议在退出前点击“清空全部”再带走文件。导出的JSON备份文件采用金融级加密，即使文件被拷走，没有正确的主密码也难以解密。数据安全性取决于你设置的主密码强度，请勿使用过于简单的密码。推荐使用上方的密码生成器随机生成16–20位作为主密码，并妥善备份。
         </div>
-        <p class="lead" style="margin-top: 18px;">所有数据只保存在本地浏览器中，支持自定义名称/账号/密码/网站地址/标签/备注，提供搜索、导入导出与快速复制等功能</p>
+        <p class="lead" style="margin-top: 18px;">所有数据只保存在本地浏览器中，支持自定义名称/账号/密码/网站地址/标签/备注，提供搜索、反向搜索、导入导出与快速复制等功能。你可以<a href="https://yichuang.lanzouv.com/b0pnj2exc" target="_blank" rel="noopener noreferrer" style="color: #d97706; text-decoration: underline; font-weight: 700;">下载离线版单html文件</a>（下载密码：52pj），直接本地双击打开使用即可。</p>
         <div class="stats">
           <div class="stat"><strong id="statCount">0</strong><span>条已保存记录</span></div>
           <div class="stat"><strong id="statShown">0</strong><span>条当前筛选结果</span></div>
@@ -492,20 +493,19 @@
           <h3>2. 自动查重</h3>
           <p>新增时会自动检查名称、账号、密码是否与现有记录完全重复，只有三项都一致才会判定为重复，避免误拦截相似记录。</p>
           <h3>3. 搜索记录</h3>
-          <p>在上方搜索框输入关键词，支持空格或逗号分隔多个关键字，任意一个关键字命中名称、账号、密码、备注、链接或标签即可显示结果。</p>
+          <p>在上方搜索框输入关键词，支持空格或逗号分隔多个关键字，任意一个关键字命中名称、账号、密码、备注、链接或标签即可显示结果。支持加“-”号进行反向搜索。</p>
           <h3>4. 导出备份</h3>
-          <p>点击“导出 JSON”，输入主密码和提示语后生成加密备份文件。导出的文件可用于后续恢复数据。</p>
-          <p>搜索后，点击“导出 JSON”按钮，可导出当前未隐藏、且符合搜索条件的记录。</p>
+          <p>点击“导出 JSON”，可导出当前未隐藏的记录，设置好主密码和提示语后生成加密备份文件。导出的文件可用于后续恢复数据。</p></p>
           <h3>5. 导入备份</h3>
           <p>点击“导入 JSON”，选择备份文件后输入密码即可恢复数据。导入内容会与当前记录合并，不会覆盖原有数据。</p>
           <h3>6. 编辑与复制</h3>
           <p>双击记录可编辑，单条按钮可复制名称、账号或密码，链接可直接打开。</p>
           <h3>7. 隐藏记录</h3>
-          <p>点击“隐藏”会把该条记录标记为隐藏，列表里会变灰但不会删除；再次点击可恢复显示。</p>
+          <p>点击“隐藏”会把该条记录标记为隐藏，列表里会变灰但不会删除；再次点击可恢复显示。隐藏的记录不参与导出。</p>
           <h3>8. 清空数据</h3>
-          <p>本机为公用电脑时，请退出前点击“清空全部”。该操作会删除浏览器本地保存的数据，且不可恢复，不会删除已经备份导出的 JSON 文件。</p>
+          <p>为了最大限度保障密码安全，建议在退出前点击“清空全部”：下次打开页面将显示为空，需要导入才能查看内容。该操作会删除浏览器本地保存的数据，且不可恢复，不会删除已经备份导出的 JSON 文件。</p>
           <h3>9. 备份安全</h3>
-          <p>已导出的 JSON 备份使用主密码加密，只有在本页面输入正确的解锁密码后才能解密查看。他人即使拿到 JSON 文件，但不知道主密码和解码网站，也是无法破解的，请放心使用。</p>
+          <p>数据采用AES-256加密落库（IndexedDB）。即使电脑丢失，在对方不知道主密码的情况下，导出的JSON加密文件被拷走也难以破解。请放心使用。</p>
         </div>
         <div id="usageScene" class="tab-panel" role="tabpanel" hidden>
           <p>这个工具适合那些希望把密码、账号和相关说明放在本地离线管理的人。它不依赖云端登录，也不需要安装数据库、服务器或额外软件，打开页面就能直接使用，因此特别适合以下场景：</p>
@@ -606,7 +606,7 @@
         <button id="clearBtn" class="btn danger">清空全部</button>
       </div>
       <div class="search-row">
-        <div class="hint" style="margin:0;">支持实时搜索，可用空格或逗号输入多个关键字，例如“gmail 123”。</div>
+        <div class="hint" style="margin:0;">支持实时搜索，空格或逗号分隔多个关键字，例如“gmail,123”（包含“gmail”和含“123”的记录）。。</br>支持反向搜索：在关键字前加 "-" 表示排除，例如 "gmail,-测试"（包含 gmail，但排除含“测试”的记录）。</div>
       </div>
     </section>
 
@@ -840,21 +840,37 @@
       await writeStore(state.items);
     }
     
-    function matchesKeywords(item, keywords) {
+    function matchesKeywords(item, posKeywords, negKeywords) {
       const searchableText = [item.name, item.account, item.password, item.note, item.link, item.tag]
         .map(value => String(value || '').toLowerCase())
         .join(' ');
-      return keywords.some(keyword => searchableText.includes(keyword));
+      // 如果任一排除关键字命中，则排除该条目
+      if (negKeywords.length && negKeywords.some(k => searchableText.includes(k))) return false;
+      // 如果没有正向关键字，且没有被排除，则显示
+      if (!posKeywords.length) return true;
+      // 至少有一个正向关键字命中即可
+      return posKeywords.some(k => searchableText.includes(k));
     }
 
     function filteredItems() {
-      const keywords = state.query
+      const parts = state.query
         .trim()
         .toLowerCase()
         .split(/[\s,，]+/)
         .filter(Boolean);
-      if (!keywords.length) return state.items;
-      return state.items.filter(item => matchesKeywords(item, keywords));
+      if (!parts.length) return state.items;
+
+      const pos = [];
+      const neg = [];
+      parts.forEach(p => {
+        if (p.startsWith('-') && p.length > 1) {
+          neg.push(p.slice(1));
+        } else {
+          pos.push(p);
+        }
+      });
+
+      return state.items.filter(item => matchesKeywords(item, pos, neg));
     }
 
     function render() {
